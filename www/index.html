@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>CaturLab: analisis dan latihan catur</title>
+  <meta name="description" content="Analisis posisi dengan Stockfish dan 3 panah langkah terbaik, review game chess.com yang sudah selesai, latihan lawan bot, dan statistik riwayat game.">
+  <meta name="theme-color" content="#E9EDF3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#10162A" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preload" href="fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="vendor/chessground.base.css">
+  <link rel="stylesheet" href="vendor/chessground.cburnett.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script>
+    // Pasang tema lebih awal supaya tidak ada kedipan warna saat halaman dibuka.
+    try { var t = JSON.parse(localStorage.getItem('caturlab:theme')); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Lewati ke konten</a>
+
+  <header class="topbar">
+    <a class="brand" href="#analisis" aria-label="CaturLab, buka mode analisis">
+      <svg class="brand-mark" viewBox="0 0 45 45" aria-hidden="true"><g fill="none" fill-rule="evenodd" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21" fill="currentColor"/><path d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3" fill="currentColor"/><path class="brand-eye" d="M9.5 25.5a.5.5 0 1 1-1 0 .5.5 0 1 1 1 0zm5.433-9.75a.5 1.5 30 1 1-.866-.5.5 1.5 30 1 1 .866.5z"/></g></svg>
+      <span class="brand-name">CaturLab</span>
+    </a>
+
+    <nav class="modes" aria-label="Mode aplikasi">
+      <a class="mode-link" href="#analisis" data-mode="analisis">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>
+        <span>Analisis</span>
+      </a>
+      <a class="mode-link" href="#review" data-mode="review">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h1M4 12h1M4 18h1"/></svg>
+        <span>Review</span>
+      </a>
+      <a class="mode-link" href="#bot" data-mode="bot">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="7.5" width="15" height="11" rx="2.5"/><path d="M12 3.5v4M9 12.5h.01M15 12.5h.01M9.5 15.5h5"/></svg>
+        <span>Lawan bot</span>
+      </a>
+      <a class="mode-link" href="#statistik" data-mode="statistik">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V5M19 20v-5"/></svg>
+        <span>Statistik</span>
+      </a>
+    </nav>
+
+    <button class="icon-btn theme-btn" id="theme-btn" type="button" aria-label="Ganti tema terang atau gelap">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" class="fill"/></svg>
+    </button>
+  </header>
+
+  <main id="main" class="layout" data-mode="analisis">
+    <section class="stage" id="stage" aria-label="Papan catur" data-orientation="white">
+      <div class="evalbar" id="evalbar" role="img" aria-label="Evaluasi belum tersedia" data-lead="w">
+        <div class="evalbar-white"></div>
+        <span class="evalbar-value"></span>
+      </div>
+      <div class="board-frame">
+        <div id="board"></div>
+        <div class="promotion" id="promotion" hidden>
+          <p class="promotion-title">Promosi menjadi</p>
+          <div class="promotion-choices"></div>
+        </div>
+      </div>
+      <div class="board-controls" role="toolbar" aria-label="Navigasi langkah">
+        <button class="icon-btn" type="button" data-nav="first" aria-label="Ke posisi awal" title="Ke posisi awal">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6v12M18 6l-8 6 8 6"/></svg>
+        </button>
+        <button class="icon-btn" type="button" data-nav="prev" aria-label="Mundur satu langkah" title="Mundur (panah kiri)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+        </button>
+        <button class="icon-btn" type="button" data-nav="next" aria-label="Maju satu langkah" title="Maju (panah kanan)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+        <button class="icon-btn" type="button" data-nav="last" aria-label="Ke langkah terakhir" title="Ke langkah terakhir">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6v12M6 6l8 6-8 6"/></svg>
+        </button>
+        <span class="board-controls-gap"></span>
+        <button class="icon-btn" type="button" data-nav="flip" aria-label="Balik papan" title="Balik papan">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v15M4 16l3 3 3-3M17 20V5M14 8l3-3 3 3"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============ Mode: Analisis ============ -->
+    <section class="panel" data-panel="analisis" aria-labelledby="an-title">
+      <div class="panel-head">
+        <h1 class="panel-title" id="an-title">Analisis posisi</h1>
+        <label class="switch">
+          <input type="checkbox" id="an-engine" checked>
+          <span class="switch-track" aria-hidden="true"></span>
+          <span>Engine</span>
+        </label>
+      </div>
+      <div class="engine-block">
+        <div class="lines" id="an-lines"></div>
+        <p class="engine-meta" id="an-meta">Menyiapkan Stockfish…</p>
+      </div>
+      <div class="sheet" id="an-sheet"></div>
+      <div class="actions">
+        <button class="btn btn--quiet" type="button" id="an-load">Muat FEN atau PGN</button>
+        <button class="btn btn--quiet" type="button" id="an-reset">Posisi awal</button>
+        <button class="btn btn--quiet" type="button" id="an-copy">Salin FEN</button>
+      </div>
+      <p class="hint">Gerakkan bidak untuk siapa saja. Panah 1 adalah langkah terbaik menurut engine, lalu 2 dan 3.</p>
+
+      <dialog class="dialog" id="an-dialog" aria-labelledby="an-dialog-title">
+        <form method="dialog" class="dialog-form" id="an-dialog-form">
+          <h2 class="dialog-title" id="an-dialog-title">Muat posisi</h2>
+          <label class="field">
+            <span class="field-label">Tempel FEN atau PGN</span>
+            <textarea id="an-input" rows="6" spellcheck="false" placeholder="rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"></textarea>
+          </label>
+          <p class="field-error" id="an-input-error" role="alert" hidden></p>
+          <div class="actions">
+            <button class="btn" type="submit" value="load">Muat</button>
+            <button class="btn btn--quiet" type="submit" value="cancel" formnovalidate>Batal</button>
+          </div>
+        </form>
+      </dialog>
+    </section>
+
+    <!-- ============ Mode: Review ============ -->
+    <section class="panel" data-panel="review" aria-labelledby="rv-title" hidden>
+      <div class="panel-head">
+        <h1 class="panel-title" id="rv-title">Review game</h1>
+      </div>
+
+      <div class="rv-picker" id="rv-picker">
+        <div class="segmented" role="tablist" aria-label="Sumber game">
+          <button type="button" role="tab" id="rv-tab-chesscom" aria-selected="true" aria-controls="rv-src-chesscom">Game chess.com</button>
+          <button type="button" role="tab" id="rv-tab-pgn" aria-selected="false" aria-controls="rv-src-pgn">Tempel PGN</button>
+        </div>
+
+        <div id="rv-src-chesscom" role="tabpanel" aria-labelledby="rv-tab-chesscom" class="stack">
+          <form class="inline-form" id="rv-user-form">
+            <label class="field field--grow">
+              <span class="field-label">Username chess.com</span>
+              <input id="rv-username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required minlength="3" maxlength="25" placeholder="contoh: rbrtary">
+            </label>
+            <button class="btn" type="submit">Ambil game</button>
+          </form>
+          <label class="field" id="rv-month-field" hidden>
+            <span class="field-label">Bulan</span>
+            <select id="rv-month"></select>
+          </label>
+          <p class="hint">Hanya game yang sudah selesai yang bisa diambil dan dianalisis.</p>
+          <ul class="game-list" id="rv-games" aria-label="Daftar game"></ul>
+        </div>
+
+        <div id="rv-src-pgn" role="tabpanel" aria-labelledby="rv-tab-pgn" class="stack" hidden>
+          <form class="stack" id="rv-pgn-form">
+            <label class="field">
+              <span class="field-label">PGN game yang sudah selesai</span>
+              <textarea id="rv-pgn" rows="7" spellcheck="false" required placeholder="[Event &quot;Live Chess&quot;]&#10;1. e4 e5 2. Nf3 Nc6 ..."></textarea>
+            </label>
+            <p class="field-error" id="rv-pgn-error" role="alert" hidden></p>
+            <div class="actions"><button class="btn" type="submit">Muat PGN</button></div>
+          </form>
+        </div>
+      </div>
+
+      <div class="rv-game stack" id="rv-game" hidden>
+        <button class="link-btn" type="button" id="rv-back">Pilih game lain</button>
+        <div class="matchup" id="rv-matchup"></div>
+
+        <div class="rv-run" id="rv-run-row">
+          <label class="field">
+            <span class="field-label">Kedalaman analisis</span>
+            <select id="rv-depth">
+              <option value="10">Cepat (kedalaman 10)</option>
+              <option value="13" selected>Normal (kedalaman 13)</option>
+              <option value="16">Teliti (kedalaman 16)</option>
+            </select>
+          </label>
+          <button class="btn" type="button" id="rv-run">Analisis game</button>
+        </div>
+
+        <div class="progress" id="rv-progress" hidden>
+          <div class="progress-track"><div class="progress-fill"></div></div>
+          <span class="progress-text" id="rv-progress-text"></span>
+          <button class="btn btn--quiet btn--small" type="button" id="rv-cancel">Hentikan</button>
+        </div>
+
+        <div class="rv-summary" id="rv-summary" hidden></div>
+        <figure class="eval-graph" id="rv-graph" hidden aria-label="Grafik evaluasi sepanjang game"></figure>
+        <div class="coach" id="rv-coach" aria-live="polite"></div>
+        <button class="link-btn" type="button" id="rv-explore">Coba langkah lain dari posisi ini di mode Analisis</button>
+        <div class="engine-block">
+          <div class="lines" id="rv-lines"></div>
+          <p class="engine-meta" id="rv-meta"></p>
+        </div>
+        <div class="sheet" id="rv-sheet"></div>
+      </div>
+    </section>
+
+    <!-- ============ Mode: Lawan bot ============ -->
+    <section class="panel" data-panel="bot" aria-labelledby="bot-title" hidden>
+      <div class="panel-head">
+        <h1 class="panel-title" id="bot-title">Lawan bot</h1>
+      </div>
+
+      <form class="stack" id="bot-setup">
+        <fieldset class="choice-group">
+          <legend class="field-label">Main sebagai</legend>
+          <label class="choice"><input type="radio" name="color" value="w" checked><span>Putih</span></label>
+          <label class="choice"><input type="radio" name="color" value="b"><span>Hitam</span></label>
+          <label class="choice"><input type="radio" name="color" value="random"><span>Acak</span></label>
+        </fieldset>
+        <label class="field">
+          <span class="field-label">Level bot: <output id="bot-level-out">3</output></span>
+          <input type="range" id="bot-level" name="level" min="1" max="8" step="1" value="3">
+          <span class="hint" id="bot-level-desc"></span>
+        </label>
+        <div class="actions"><button class="btn" type="submit">Mulai main</button></div>
+      </form>
+
+      <div class="stack" id="bot-game" hidden>
+        <p class="bot-status" id="bot-status" aria-live="polite"></p>
+        <div class="actions">
+          <button class="btn" type="button" id="bot-hint">Tunjukkan 3 langkah</button>
+          <button class="btn btn--quiet" type="button" id="bot-undo">Ambil kembali</button>
+          <button class="btn btn--quiet" type="button" id="bot-resign">Menyerah</button>
+        </div>
+        <div class="engine-block" id="bot-hint-block" hidden>
+          <div class="lines" id="bot-lines"></div>
+          <p class="engine-meta" id="bot-meta"></p>
+        </div>
+        <div class="bot-end" id="bot-end" hidden>
+          <p class="bot-result" id="bot-result"></p>
+          <div class="actions">
+            <button class="btn" type="button" id="bot-review">Review game ini</button>
+            <button class="btn btn--quiet" type="button" id="bot-again">Main lagi</button>
+          </div>
+        </div>
+        <div class="sheet" id="bot-sheet"></div>
+      </div>
+    </section>
+
+    <!-- ============ Mode: Statistik ============ -->
+    <section class="panel panel--wide" data-panel="statistik" aria-labelledby="st-title" hidden>
+      <div class="panel-head">
+        <h1 class="panel-title" id="st-title">Statistik riwayat game</h1>
+      </div>
+      <form class="filters" id="st-form">
+        <label class="field field--grow">
+          <span class="field-label">Username chess.com</span>
+          <input id="st-username" autocomplete="username" autocapitalize="none" spellcheck="false" required minlength="3" maxlength="25" placeholder="contoh: rbrtary">
+        </label>
+        <label class="field">
+          <span class="field-label">Periode</span>
+          <select id="st-period">
+            <option value="3" selected>3 bulan terakhir</option>
+            <option value="6">6 bulan terakhir</option>
+            <option value="12">12 bulan terakhir</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field-label">Jenis waktu</span>
+          <select id="st-class">
+            <option value="all" selected>Semua</option>
+            <option value="bullet">Bullet</option>
+            <option value="blitz">Blitz</option>
+            <option value="rapid">Rapid</option>
+            <option value="daily">Daily</option>
+          </select>
+        </label>
+        <button class="btn" type="submit">Muat statistik</button>
+      </form>
+      <div class="progress" id="st-progress" hidden>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <span class="progress-text" id="st-progress-text"></span>
+      </div>
+      <div class="empty" id="st-empty">
+        <p>Masukkan username chess.com untuk melihat pola permainanmu: opening yang paling sering menang, penyebab kekalahan, tren rating, dan jam bermain terbaik.</p>
+      </div>
+      <div class="stats" id="st-content" hidden></div>
+    </section>
+  </main>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+</body>
+</html>

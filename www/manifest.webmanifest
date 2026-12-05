@@ -1,0 +1,19 @@
+{
+  "name": "CaturLab: analisis dan latihan catur",
+  "short_name": "CaturLab",
+  "description": "Analisis posisi dengan Stockfish dan 3 panah langkah terbaik, review game chess.com yang sudah selesai, latihan lawan bot, dan statistik riwayat game.",
+  "lang": "id",
+  "start_url": "./#analisis",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#e9edf3",
+  "theme_color": "#1e2a4a",
+  "categories": ["games", "education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

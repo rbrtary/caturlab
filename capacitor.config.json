@@ -1,0 +1,8 @@
+{
+  "appId": "io.github.rbrtary.caturlab",
+  "appName": "CaturLab",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#e9edf3"
+  }
+}

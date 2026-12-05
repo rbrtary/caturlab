@@ -1,0 +1,42 @@
+# Build APK debug di GitHub (tanpa Android Studio di laptop).
+# Jalankan manual: tab Actions > "Build APK Android" > Run workflow.
+# Hasilnya bisa diunduh di bagian "Artifacts" pada halaman run tersebut.
+name: Build APK Android
+
+on:
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install dependency
+        run: npm ci
+
+      - name: Siapkan proyek Android
+        run: |
+          if [ ! -d android ]; then npx cap add android; fi
+          npx --yes @capacitor/assets generate --android
+          npx cap sync android
+
+      - name: Build APK debug
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: caturlab-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk

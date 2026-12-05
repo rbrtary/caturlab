@@ -1,0 +1,32 @@
+{
+  "name": "caturlab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplikasi analisis & latihan catur: Stockfish di browser dengan 3 panah langkah terbaik, review game chess.com yang sudah selesai, lawan bot, dan statistik riwayat game.",
+  "license": "GPL-3.0-or-later",
+  "author": "Robert Aryawan Hartono (https://github.com/rbrtary)",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "python3 -m http.server 8080 --directory www",
+    "vendor": "node scripts/vendor.mjs",
+    "android:add": "cap add android",
+    "android:icons": "npx --yes @capacitor/assets generate --android",
+    "android:sync": "cap sync android",
+    "android:open": "cap open android",
+    "android:apk": "cap sync android && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/core": "^8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3",
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.0",
+    "chess.js": "^1.4.0",
+    "chessground": "^9.2.1",
+    "stockfish": "^19.0.1"
+  }
+}
